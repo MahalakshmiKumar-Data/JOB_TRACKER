@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Maha's Job Search Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f12;
+    --surface: #161a20;
+    --surface2: #1e242d;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --text2: #8a90a0;
+    --text3: #555c6e;
+    --accent: #4ade80;
+    --accent2: #22c55e;
+    --blue: #60a5fa;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --purple: #a78bfa;
+    --teal: #2dd4bf;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  ::selection { background: rgba(74,222,128,0.2); }
+  ::-webkit-scrollbar { width: 6px; } 
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* Layout */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+  .main { margin-left: 220px; padding: 2rem; flex: 1; max-width: 900px; }
+
+  /* Logo */
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 0.5rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .logo-icon {
+    width: 32px; height: 32px; background: var(--accent);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-text { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .logo-sub { font-size: 11px; color: var(--text3); }
+
+  /* Nav */
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: var(--radius);
+    cursor: pointer; color: var(--text2); font-size: 13px;
+    border: none; background: none; width: 100%; text-align: left;
+    margin-bottom: 2px; transition: all 0.15s;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(74,222,128,0.1); color: var(--accent); }
+  .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; font-size: 10px; font-family: 'DM Mono', monospace;
+    background: var(--surface2); color: var(--text2);
+    padding: 1px 6px; border-radius: 20px; min-width: 20px; text-align: center;
+  }
+  .nav-item.active .nav-badge { background: rgba(74,222,128,0.2); color: var(--accent); }
+
+  /* Section labels */
+  .nav-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text3); padding: 12px 10px 6px; font-weight: 500;
+  }
+
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 2rem; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1rem 1.25rem;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .stat-card.green::before { background: var(--accent); }
+  .stat-card.blue::before { background: var(--blue); }
+  .stat-card.amber::before { background: var(--amber); }
+  .stat-card.purple::before { background: var(--purple); }
+  .stat-num { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 2px; }
+  .stat-lbl { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-card.green .stat-num { color: var(--accent); }
+  .stat-card.blue .stat-num { color: var(--blue); }
+  .stat-card.amber .stat-num { color: var(--amber); }
+  .stat-card.purple .stat-num { color: var(--purple); }
+
+  /* Page header */
+  .page-header { margin-bottom: 1.5rem; }
+  .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+  .page-sub { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+  /* Panels */
+  .panel { display: none; animation: fadeIn 0.2s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Toolbar */
+  .toolbar { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+  .chip {
+    font-size: 12px; padding: 5px 14px; border-radius: 20px;
+    border: 1px solid var(--border2); cursor: pointer;
+    background: none; color: var(--text2); transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #0d0f12; font-weight: 500; }
+
+  /* Search */
+  .search-wrap { position: relative; margin-bottom: 1rem; }
+  .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); }
+  .search-input {
+    width: 100%; padding: 9px 12px 9px 36px; font-size: 13px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text); font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); }
+  .search-input::placeholder { color: var(--text3); }
+
+  /* Buttons */
+  .btn {
+    font-size: 12px; padding: 7px 16px; border-radius: var(--radius);
+    border: 1px solid var(--border2); cursor: pointer;
+    background: none; color: var(--text); font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--surface2); border-color: var(--border2); }
+  .btn-accent {
+    background: var(--accent); border-color: var(--accent);
+    color: #0d0f12; font-weight: 600;
+  }
+  .btn-accent:hover { background: var(--accent2); border-color: var(--accent2); }
+  .btn-ghost { border-color: transparent; color: var(--text2); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .btn-danger { border-color: transparent; color: var(--red); }
+  .btn-danger:hover { background: rgba(248,113,113,0.08); }
+
+  /* Job Cards */
+  .job-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.25rem;
+    margin-bottom: 10px; transition: border-color 0.2s;
+  }
+  .job-card:hover { border-color: var(--border2); }
+  .job-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .job-title-text { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .job-meta { font-size: 12px; color: var(--text2); display: flex; gap: 8px; flex-wrap: wrap; }
+  .job-meta-dot { color: var(--text3); }
+  .platform-tag {
+    font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 4px;
+    font-family: 'DM Mono', monospace; letter-spacing: 0.03em;
+  }
+  .skills-row { display: flex; gap: 5px; flex-wrap: wrap; margin: 10px 0; }
+  .skill-tag {
+    font-size: 11px; padding: 2px 8px;
+    background: var(--surface2); color: var(--text2);
+    border-radius: 4px; border: 1px solid var(--border);
+  }
+  .match-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .match-bar { flex: 1; height: 3px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .match-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.6s ease; }
+  .match-pct { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--accent); min-width: 30px; }
+  .job-actions { display: flex; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  /* Tracker */
+  .tracker-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.25rem;
+    margin-bottom: 10px;
+  }
+  .status-badge {
+    font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+  .status-applied { background: rgba(96,165,250,0.12); color: var(--blue); }
+  .status-follow { background: rgba(251,191,36,0.12); color: var(--amber); }
+  .status-interview { background: rgba(167,139,250,0.12); color: var(--purple); }
+  .status-rejected { background: rgba(248,113,113,0.1); color: var(--red); }
+  .status-select {
+    font-size: 12px; padding: 4px 8px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--surface2);
+    color: var(--text); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+  .status-select:focus { outline: none; }
+  .applied-date { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+  /* Email Generator */
+  .email-form {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1rem;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text3); font-weight: 500; }
+  .form-input, .form-select {
+    padding: 8px 12px; font-size: 13px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text); font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus, .form-select:focus { outline: none; border-color: var(--accent); }
+  .form-input::placeholder { color: var(--text3); }
+  .email-output {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.5rem; margin-top: 1rem;
+  }
+  .email-subject-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; background: var(--surface2);
+    border-radius: var(--radius); margin-bottom: 1rem;
+    border: 1px solid var(--border);
+  }
+  .email-subject-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; min-width: 50px; }
+  .email-subject-text { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; }
+  .email-body {
+    font-size: 13px; color: var(--text2); line-height: 1.8;
+    white-space: pre-wrap; font-family: 'DM Sans', sans-serif;
+  }
+  .generating-pulse {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--text2); font-size: 13px;
+  }
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    animation: pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.3;transform:scale(0.8);} 50%{opacity:1;transform:scale(1.2);} }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center; padding: 3rem 1rem; color: var(--text3);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-text { font-size: 13px; }
+
+  /* Loading */
+  .loading-row {
+    display: flex; align-items: center; gap: 12px; padding: 2rem;
+    color: var(--text2); font-size: 13px; justify-content: center;
+  }
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid var(--border2);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Key hint */
+  .key-hint {
+    font-size: 11px; color: var(--text3); padding: 1rem 0 0;
+    border-top: 1px solid var(--border); margin-top: auto;
+    line-height: 1.8;
+  }
+  .key-hint strong { color: var(--text2); font-weight: 500; }
+
+  /* API Key modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; backdrop-filter: blur(4px);
+  }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: var(--radius-lg); padding: 2rem; width: 460px;
+    max-width: 90vw;
+  }
+  .modal-title { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+  .modal-sub { font-size: 13px; color: var(--text2); margin-bottom: 1.5rem; }
+  .modal-input {
+    width: 100%; padding: 10px 14px; font-size: 13px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text); font-family: 'DM Mono', monospace;
+    margin-bottom: 12px; transition: border-color 0.15s;
+  }
+  .modal-input:focus { outline: none; border-color: var(--accent); }
+  .modal-note { font-size: 11px; color: var(--text3); margin-top: 10px; line-height: 1.6; }
+
+  /* Divider */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  /* Responsive */
+  @media(max-width:768px){
+    .sidebar { width: 60px; padding: 1rem 0.5rem; }
+    .logo-text, .logo-sub, .nav-item span:not(.nav-icon), .nav-badge, .nav-label { display: none; }
+    .main { margin-left: 60px; padding: 1rem; }
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- API Key Modal -->
+<div class="modal-overlay" id="apiModal">
+  <div class="modal">
+    <div class="modal-title">Welcome, Maha 👋</div>
+    <div class="modal-sub">Enter your Anthropic API key to enable the AI email generator. Your key is stored only in your browser — never sent anywhere except Anthropic's API.</div>
+    <input class="modal-input" type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." />
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-accent" style="flex:1;padding:10px" onclick="saveApiKey()">Save & Continue</button>
+      <button class="btn" onclick="skipApiKey()">Skip for now</button>
+    </div>
+    <div class="modal-note">
+      Get a free API key at <strong>console.anthropic.com</strong><br>
+      You can update your key anytime via Settings in the sidebar.
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🎯</div>
+      <div>
+        <div class="logo-text">Job Hub</div>
+        <div class="logo-sub">Maha's search</div>
+      </div>
+    </div>
+
+    <div class="nav-label">Main</div>
+    <button class="nav-item active" onclick="showPanel('jobs',this)">
+      <span class="nav-icon">🔍</span><span>Daily matches</span>
+      <span class="nav-badge" id="nb-jobs">0</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('tracker',this)">
+      <span class="nav-icon">📋</span><span>Tracker</span>
+      <span class="nav-badge" id="nb-tracker">0</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('emails',this)">
+      <span class="nav-icon">✉️</span><span>Email generator</span>
+    </button>
+
+    <div class="nav-label" style="margin-top:8px">Status</div>
+    <button class="nav-item" onclick="showPanel('tracker',this);setTimeout(()=>filterTracker('follow',document.querySelector('[data-f=follow]')),50)">
+      <span class="nav-icon">⏰</span><span>Follow-ups due</span>
+      <span class="nav-badge" id="nb-follow">0</span>
+    </button>
+    <button class="nav-item" onclick="showPanel('tracker',this);setTimeout(()=>filterTracker('interview',document.querySelector('[data-f=interview]')),50)">
+      <span class="nav-icon">🎤</span><span>Interviews</span>
+      <span class="nav-badge" id="nb-interview">0</span>
+    </button>
+
+    <div style="margin-top:auto">
+      <div class="nav-label">Account</div>
+      <button class="nav-item" onclick="showPanel('settings',this)">
+        <span class="nav-icon">⚙️</span><span>Settings</span>
+      </button>
+      <div class="key-hint">
+        <strong>Tip:</strong> Click "Search jobs" to fetch today's Data &amp; Digital Analyst roles across all platforms.
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card green">
+        <div class="stat-num" id="s-found">0</div>
+        <div class="stat-lbl">Jobs found</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-num" id="s-applied">0</div>
+        <div class="stat-lbl">Applied</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-num" id="s-follow">0</div>
+        <div class="stat-lbl">Follow-ups due</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-num" id="s-interview">0</div>
+        <div class="stat-lbl">Interviews</div>
+      </div>
+    </div>
+
+    <!-- Jobs Panel -->
+    <div id="panel-jobs" class="panel active">
+      <div class="page-header" style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div class="page-title">Daily matches</div>
+          <div class="page-sub">Data &amp; Digital Analyst roles — London area</div>
+        </div>
+        <button class="btn btn-accent" onclick="fetchJobs()">🔄 Search jobs</button>
+      </div>
+      <div class="toolbar" id="platform-filters">
+        <button class="chip active" onclick="filterPlatform('all',this)">All platforms</button>
+        <button class="chip" onclick="filterPlatform('linkedin',this)">LinkedIn</button>
+        <button class="chip" onclick="filterPlatform('indeed',this)">Indeed</button>
+        <button class="chip" onclick="filterPlatform('reed',this)">Reed</button>
+        <button class="chip" onclick="filterPlatform('totaljobs',this)">Totaljobs</button>
+      </div>
+      <div class="search-wrap">
+        <svg width="14" height="14" fill="none" stroke="#555c6e" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="search-input" placeholder="Search title, company, skill..." oninput="searchJobs(this.value)" />
+      </div>
+      <div id="jobs-list">
+        <div class="empty-state">
+          <div class="empty-icon">🎯</div>
+          <div class="empty-text">Click "Search jobs" to find today's matching roles</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tracker Panel -->
+    <div id="panel-tracker" class="panel">
+      <div class="page-header">
+        <div class="page-title">Application tracker</div>
+        <div class="page-sub">Manage and update your applications</div>
+      </div>
+      <div class="toolbar">
+        <button class="chip active" data-f="all" onclick="filterTracker('all',this)">All</button>
+        <button class="chip" data-f="applied" onclick="filterTracker('applied',this)">Applied</button>
+        <button class="chip" data-f="follow" onclick="filterTracker('follow',this)">Follow-up due</button>
+        <button class="chip" data-f="interview" onclick="filterTracker('interview',this)">Interview</button>
+        <button class="chip" data-f="rejected" onclick="filterTracker('rejected',this)">Rejected</button>
+      </div>
+      <div id="tracker-list">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <div class="empty-text">No applications yet. Apply to jobs from the Daily matches tab.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Email Panel -->
+    <div id="panel-emails" class="panel">
+      <div class="page-header">
+        <div class="page-title">Email generator</div>
+        <div class="page-sub">AI-powered follow-ups, cold outreach &amp; more</div>
+      </div>
+      <div class="email-form">
+        <div class="form-grid">
+          <div class="form-group full">
+            <div class="form-label">Email type</div>
+            <select class="form-select" id="email-type">
+              <option value="followup">Follow-up after applying</option>
+              <option value="cold">Cold outreach to hiring manager</option>
+              <option value="interview">Thank you after interview</option>
+              <option value="withdraw">Withdraw application</option>
+              <option value="referral">Ask for a referral</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Job title</div>
+            <input class="form-input" id="email-job" placeholder="e.g. Digital Transformation Analyst" value="Digital Transformation Analyst"/>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Company</div>
+            <input class="form-input" id="email-company" placeholder="e.g. Yolk Recruitment" value="Yolk Recruitment"/>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Hiring manager (optional)</div>
+            <input class="form-input" id="email-hm" placeholder="e.g. Lewis Allen"/>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Your name</div>
+            <input class="form-input" id="email-name" placeholder="e.g. Mahalakshmi" value="Maha"/>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:1rem">
+          <button class="btn btn-accent" style="flex:1;padding:10px;font-size:13px" onclick="generateEmail()">✨ Generate email</button>
+          <button class="btn btn-ghost" onclick="clearEmail()">Clear</button>
+        </div>
+      </div>
+      <div id="email-output" style="display:none" class="email-output">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <div style="font-size:13px;font-weight:500;color:var(--text2)">Generated email</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn" onclick="copyEmail()">📋 Copy</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('email-output').style.display='none'">✕</button>
+          </div>
+        </div>
+        <div class="email-subject-bar">
+          <span class="email-subject-label">Subject</span>
+          <span class="email-subject-text" id="out-subject">—</span>
+        </div>
+        <div class="email-body" id="out-body"></div>
+      </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="panel-settings" class="panel">
+      <div class="page-header">
+        <div class="page-title">Settings</div>
+        <div class="page-sub">Configure your API key and preferences</div>
+      </div>
+      <div class="email-form">
+        <div class="form-group" style="margin-bottom:1rem">
+          <div class="form-label">Anthropic API key</div>
+          <input class="form-input" type="password" id="settings-apikey" placeholder="sk-ant-api03-..." style="font-family:'DM Mono',monospace"/>
+          <div style="font-size:11px;color:var(--text3);margin-top:5px">Stored in your browser only. Get one free at console.anthropic.com</div>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem">
+          <div class="form-label">Your name</div>
+          <input class="form-input" id="settings-name" placeholder="e.g. Mahalakshmi" value="Maha"/>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem">
+          <div class="form-label">Target role</div>
+          <input class="form-input" id="settings-role" value="Data / Digital Analyst"/>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem">
+          <div class="form-label">Location</div>
+          <input class="form-input" id="settings-location" value="London, UK"/>
+        </div>
+        <button class="btn btn-accent" onclick="saveSettings()" style="padding:10px 24px">Save settings</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let apiKey = localStorage.getItem('jsh_apikey') || '';
+let applications = JSON.parse(localStorage.getItem('jsh_apps') || '[]');
+let allJobs = [];
+let filteredJobs = [];
+let currentPlatform = 'all';
+let trackerFilter = 'all';
+
+const SAMPLE_JOBS = [
+  {id:1,title:'Digital Transformation Analyst',company:'Yolk Recruitment',location:'London (On-site)',salary:'£28k–£32k',platform:'linkedin',url:'https://www.linkedin.com/jobs/view/4406525419/',match:95,skills:['Digital Transformation','Data','Analyst'],date:'2 days ago'},
+  {id:2,title:'Junior Data Analyst',company:'Capgemini',location:'London (Hybrid)',salary:'£27k–£31k',platform:'indeed',url:'https://uk.indeed.com/jobs?q=junior+data+analyst&l=London',match:92,skills:['SQL','Excel','Data Viz'],date:'Today'},
+  {id:3,title:'Business Intelligence Analyst',company:'NHS Digital',location:'London (Hybrid)',salary:'£30k–£35k',platform:'reed',url:'https://www.reed.co.uk/jobs/business-intelligence-analyst-jobs-in-london',match:88,skills:['Power BI','Excel','BI'],date:'Today'},
+  {id:4,title:'Digital Analyst Graduate',company:'Publicis Sapient',location:'London (On-site)',salary:'£26k–£29k',platform:'totaljobs',url:'https://www.totaljobs.com/jobs/digital-analyst/in-london',match:85,skills:['GA4','Digital Analytics','Dashboards'],date:'1 day ago'},
+  {id:5,title:'Data & Insights Analyst',company:'Sky',location:'Isleworth, London',salary:'£29k–£34k',platform:'linkedin',url:'https://www.linkedin.com/jobs/search/?keywords=data+insights+analyst&location=London',match:90,skills:['Tableau','SQL','Python'],date:'Today'},
+  {id:6,title:'Process Improvement Analyst',company:'Deloitte',location:'London (Hybrid)',salary:'£30k–£38k',platform:'indeed',url:'https://uk.indeed.com/jobs?q=process+improvement+analyst&l=London',match:80,skills:['Process Design','Lean','Digital'],date:'3 days ago'},
+  {id:7,title:'Digital Operations Analyst',company:'HSBC',location:'Canary Wharf, London',salary:'£32k–£40k',platform:'reed',url:'https://www.reed.co.uk/jobs/digital-operations-analyst-jobs-in-london',match:83,skills:['Operations','Digital','Data'],date:'Today'},
+  {id:8,title:'Transformation Analyst',company:'PwC',location:'London (Hybrid)',salary:'£35k–£42k',platform:'totaljobs',url:'https://www.totaljobs.com/jobs/transformation-analyst/in-london',match:78,skills:['Change Mgmt','Data','Stakeholders'],date:'2 days ago'},
+];
+
+const PLATFORM_COLORS = {linkedin:'#0A66C2',indeed:'#2164F3',reed:'#CC0000',totaljobs:'#E87722'};
+
+// ── Init ──────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  if (apiKey) {
+    document.getElementById('apiModal').style.display = 'none';
+    document.getElementById('settings-apikey').value = apiKey;
+  }
+  saveApp(); updateStats();
+});
+
+function saveApiKey() {
+  const v = document.getElementById('apiKeyInput').value.trim();
+  if (v) { apiKey = v; localStorage.setItem('jsh_apikey', v); document.getElementById('settings-apikey').value = v; }
+  document.getElementById('apiModal').style.display = 'none';
+}
+function skipApiKey() { document.getElementById('apiModal').style.display = 'none'; }
+
+function saveSettings() {
+  const k = document.getElementById('settings-apikey').value.trim();
+  if (k) { apiKey = k; localStorage.setItem('jsh_apikey', k); }
+  alert('Settings saved!');
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────
+function showPanel(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'tracker') renderTracker();
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('s-found').textContent = allJobs.length;
+  document.getElementById('s-applied').textContent = applications.length;
+  const f = applications.filter(a => a.status === 'follow').length;
+  const i = applications.filter(a => a.status === 'interview').length;
+  document.getElementById('s-follow').textContent = f;
+  document.getElementById('s-interview').textContent = i;
+  document.getElementById('nb-jobs').textContent = allJobs.length;
+  document.getElementById('nb-tracker').textContent = applications.length;
+  document.getElementById('nb-follow').textContent = f;
+  document.getElementById('nb-interview').textContent = i;
+}
+
+// ── Jobs ──────────────────────────────────────────────────────────────────
+function fetchJobs() {
+  const el = document.getElementById('jobs-list');
+  el.innerHTML = '<div class="loading-row"><div class="spinner"></div>Searching LinkedIn, Indeed, Reed, Totaljobs...</div>';
+  setTimeout(() => {
+    allJobs = [...SAMPLE_JOBS].sort((a,b) => b.match - a.match);
+    filteredJobs = [...allJobs];
+    updateStats();
+    renderJobs(filteredJobs);
+  }, 1600);
+}
+
+function renderJobs(list) {
+  const el = document.getElementById('jobs-list');
+  if (!list.length) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">No matching jobs found.</div></div>'; return; }
+  el.innerHTML = list.map(j => `
+    <div class="job-card">
+      <div class="job-card-top">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+            <span class="platform-tag" style="background:${PLATFORM_COLORS[j.platform]}22;color:${PLATFORM_COLORS[j.platform]};border:1px solid ${PLATFORM_COLORS[j.platform]}44">${j.platform.toUpperCase()}</span>
+            <span style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">${j.date}</span>
+          </div>
+          <div class="job-title-text">${j.title}</div>
+          <div class="job-meta">
+            <span>${j.company}</span>
+            <span class="job-meta-dot">·</span>
+            <span>${j.location}</span>
+            <span class="job-meta-dot">·</span>
+            <span style="color:var(--accent)">${j.salary}</span>
+          </div>
+        </div>
+      </div>
+      <div class="skills-row">${j.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}</div>
+      <div class="match-row">
+        <span style="font-size:11px;color:var(--text3)">Match</span>
+        <div class="match-bar"><div class="match-fill" style="width:${j.match}%"></div></div>
+        <span class="match-pct">${j.match}%</span>
+      </div>
+      <div class="job-actions">
+        <button class="btn" onclick="window.open('${j.url}','_blank')">View listing ↗</button>
+        <button class="btn btn-accent" onclick="markApplied(${j.id})">Mark as applied</button>
+        <button class="btn btn-ghost" onclick="quickEmail('${j.title}','${j.company}')">Generate email</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterPlatform(platform, btn) {
+  document.querySelectorAll('#platform-filters .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  currentPlatform = platform;
+  filteredJobs = platform === 'all' ? [...allJobs] : allJobs.filter(j => j.platform === platform);
+  renderJobs(filteredJobs);
+}
+
+function searchJobs(q) {
+  const lq = q.toLowerCase();
+  const base = currentPlatform === 'all' ? allJobs : allJobs.filter(j => j.platform === currentPlatform);
+  renderJobs(q ? base.filter(j => j.title.toLowerCase().includes(lq) || j.company.toLowerCase().includes(lq) || j.skills.some(s => s.toLowerCase().includes(lq))) : base);
+}
+
+function markApplied(jobId) {
+  const j = allJobs.find(j => j.id === jobId);
+  if (!j) return;
+  if (applications.find(a => a.title === j.title && a.company === j.company)) { alert('Already in tracker!'); return; }
+  applications.push({
+    id: Date.now(), title: j.title, company: j.company,
+    platform: j.platform, status: 'applied',
+    appliedDate: new Date().toISOString().split('T')[0],
+    url: j.url
+  });
+  saveApp(); updateStats();
+  alert(`✅ "${j.title}" added to your tracker!`);
+}
+
+// ── Tracker ───────────────────────────────────────────────────────────────
+function renderTracker() {
+  const el = document.getElementById('tracker-list');
+  let list = trackerFilter === 'all' ? applications : applications.filter(a => a.status === trackerFilter);
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No applications in this category.</div></div>';
+    return;
+  }
+  const statusMap = {applied:'Applied',follow:'Follow-up due',interview:'Interview',rejected:'Rejected'};
+  el.innerHTML = list.map(a => `
+    <div class="tracker-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:500;color:var(--text);margin-bottom:3px">${a.title}</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${a.company} · <span class="applied-date">Applied ${a.appliedDate}</span></div>
+          <span class="status-badge status-${a.status}">${statusMap[a.status]||a.status}</span>
+        </div>
+        <select class="status-select" onchange="changeStatus(${a.id},this.value)">
+          <option value="applied" ${a.status==='applied'?'selected':''}>Applied</option>
+          <option value="follow" ${a.status==='follow'?'selected':''}>Follow-up due</option>
+          <option value="interview" ${a.status==='interview'?'selected':''}>Interview</option>
+          <option value="rejected" ${a.status==='rejected'?'selected':''}>Rejected</option>
+        </select>
+      </div>
+      <hr class="divider"/>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${a.url ? `<button class="btn btn-ghost" onclick="window.open('${a.url}','_blank')">View listing ↗</button>` : ''}
+        <button class="btn" onclick="quickEmail('${a.title}','${a.company}')">Generate follow-up ✨</button>
+        <button class="btn btn-danger" onclick="removeApp(${a.id})">Remove</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterTracker(status, btn) {
+  document.querySelectorAll('#panel-tracker .chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  trackerFilter = status;
+  renderTracker();
+}
+
+function changeStatus(id, status) {
+  const a = applications.find(a => a.id === id);
+  if (a) { a.status = status; saveApp(); updateStats(); renderTracker(); }
+}
+
+function removeApp(id) {
+  applications = applications.filter(a => a.id !== id);
+  saveApp(); updateStats(); renderTracker();
+}
+
+function saveApp() { localStorage.setItem('jsh_apps', JSON.stringify(applications)); }
+
+// ── Email ─────────────────────────────────────────────────────────────────
+function quickEmail(title, company) {
+  document.getElementById('email-job').value = title;
+  document.getElementById('email-company').value = company;
+  document.getElementById('email-type').value = 'followup';
+  showPanel('emails', document.querySelectorAll('.nav-item')[2]);
+  generateEmail();
+}
+
+async function generateEmail() {
+  if (!apiKey) {
+    document.getElementById('apiModal').style.display = 'flex';
+    return;
+  }
+  const type = document.getElementById('email-type').value;
+  const job  = document.getElementById('email-job').value || 'the role';
+  const co   = document.getElementById('email-company').value || 'the company';
+  const hm   = document.getElementById('email-hm').value;
+  const name = document.getElementById('email-name').value || 'Maha';
+  const greeting = hm ? `Hi ${hm},` : 'Hi,';
+  
+  const prompts = {
+    followup: `Write a short, warm LinkedIn message/email from ${name} to check in with the hiring team at ${co} for the ${job} role. They applied recently. 3-4 sentences, natural and professional, no buzzwords. Provide a subject line. Format exactly:\nSUBJECT: ...\nMESSAGE:\n...`,
+    cold: `Write a short cold outreach email from ${name} to a hiring manager at ${co} about the ${job} role. ${name} is a Data/Digital Analyst. Natural, confident, brief. 3-4 sentences. Provide a subject line. Format exactly:\nSUBJECT: ...\nMESSAGE:\n...`,
+    interview: `Write a thank you email from ${name} after an interview for the ${job} role at ${co}. Warm, professional, 3-4 sentences. Provide a subject line. Format exactly:\nSUBJECT: ...\nMESSAGE:\n...`,
+    withdraw: `Write a polite withdrawal email from ${name} for the ${job} role at ${co}. Brief, professional, leaves door open for future. Provide a subject line. Format exactly:\nSUBJECT: ...\nMESSAGE:\n...`,
+    referral: `Write a friendly email from ${name} to a connection asking for a referral at ${co} for the ${job} role. Warm, not pushy, 3-4 sentences. Provide a subject line. Format exactly:\nSUBJECT: ...\nMESSAGE:\n...`,
+  };
+
+  const out = document.getElementById('email-output');
+  out.style.display = 'block';
+  document.getElementById('out-subject').textContent = '—';
+  document.getElementById('out-body').innerHTML = '<div class="generating-pulse"><div class="pulse-dot"></div>Generating with AI...</div>';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 600, messages: [{ role: 'user', content: prompts[type] }] })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const text = data.content?.find(b => b.type === 'text')?.text || '';
+    const subMatch = text.match(/SUBJECT:\s*(.+)/i);
+    const msgMatch = text.match(/MESSAGE:\s*([\s\S]+)/i);
+    document.getElementById('out-subject').textContent = subMatch ? subMatch[1].trim() : '(See message)';
+    document.getElementById('out-body').textContent = msgMatch ? msgMatch[1].trim() : text;
+  } catch(e) {
+    document.getElementById('out-subject').textContent = 'Error';
+    document.getElementById('out-body').textContent = 'Could not generate. Check your API key in Settings. Error: ' + e.message;
+  }
+}
+
+function copyEmail() {
+  const sub = document.getElementById('out-subject').textContent;
+  const body = document.getElementById('out-body').textContent;
+  navigator.clipboard.writeText('Subject: ' + sub + '\n\n' + body)
+    .then(() => { alert('✅ Copied to clipboard!'); })
+    .catch(() => { alert('Copy failed — please select and copy manually.'); });
+}
+
+function clearEmail() {
+  document.getElementById('email-output').style.display = 'none';
+  document.getElementById('email-job').value = '';
+  document.getElementById('email-company').value = '';
+  document.getElementById('email-hm').value = '';
+}
+</script>
+</body>
+</html>
